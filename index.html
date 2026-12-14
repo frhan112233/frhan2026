@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أبو سلطان - معالج ملفات حماية الأجور</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #16202a;
+      --muted: #5c6b7a;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --border: #d9e1e8;
+      --soft: #eef6f5;
+      --warn-bg: #fff8eb;
+      --warn-border: #f2c97d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+      background: #fafbfc;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    input[type="file"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 190px;
+      resize: vertical;
+      direction: ltr;
+      text-align: left;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.88rem;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e6ecf2;
+      color: var(--text);
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--soft);
+      border: 1px solid #bfe3df;
+      font-size: 0.92rem;
+      white-space: pre-line;
+    }
+
+    .note {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: #5c4311;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>أبو سلطان - معالج ملفات حماية الأجور</h1>
+    <p class="subtitle">تجهيز ملفات مدد النصية (.txt) وتوحيد فواصل الأسطر (CRLF) وتوليد اسم ملف واضح للتحميل.</p>
+
+    <div class="note">
+      يتم تنظيف الأسطر الفارغة الزائدة وتوحيد نهاية كل سطر إلى <strong>CRLF (\r\n)</strong> مع إمكانية إضافة سطر فارغ ختامي لتفادي تكرار البصمة عند إعادة الرفع.
+    </div>
+
+    <div class="box">
+      <label for="fileInput">اختر ملف الأجور (.txt)</label>
+      <input type="file" id="fileInput" accept=".txt,text/plain" />
+    </div>
+
+    <div class="row">
+      <div class="box" style="margin-bottom:0;">
+        <label for="establishmentNo">رقم المنشأة (اختياري للاستخراج التلقائي)</label>
+        <input type="text" id="establishmentNo" placeholder="يُستخرج تلقائياً إن وُجد" />
+      </div>
+      <div class="box" style="margin-bottom:0;">
+        <label for="outputName">اسم الملف الناتج</label>
+        <input type="text" id="outputName" value="WPS_Processed.txt" />
+      </div>
+    </div>
+
+    <div class="box">
+      <label for="contentArea">محتوى الملف</label>
+      <textarea id="contentArea" placeholder="اختر ملف .txt أو الصق محتوى ملف الأجور هنا..."></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="processBtn">معالجة وتحميل الملف (CRLF)</button>
+      <button type="button" class="btn-secondary" id="formatPreviewBtn">تنظيف ومعاينة فقط</button>
+      <button type="button" class="btn-secondary" id="clearBtn">مسح الحقول</button>
+    </div>
+
+    <div class="status" id="statusBox">بانتظار اختيار ملف أو لصق المحتوى.</div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const establishmentNo = document.getElementById("establishmentNo");
+    const outputName = document.getElementById("outputName");
+    const contentArea = document.getElementById("contentArea");
+    const processBtn = document.getElementById("processBtn");
+    const formatPreviewBtn = document.getElementById("formatPreviewBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    function extractEstablishmentNumber(text) {
+      const match = text.match(/\b\d{7,12}\b/);
+      return match ? match[0] : "";
+    }
+
+    function buildOutputFileName(estCode, originalName) {
+      const cleanEst = (estCode || "").trim();
+      const now = new Date();
+      const stamp =
+        now.getFullYear().toString() +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        String(now.getDate()).padStart(2, "0") + "_" +
+        String(now.getHours()).padStart(2, "0") +
+        String(now.getMinutes()).padStart(2, "0");
+
+      if (cleanEst) {
+        return `WPS_${cleanEst}_${stamp}.txt`;
+      }
+      if (originalName && originalName.trim()) {
+        const base = originalName.replace(/\.txt$/i, "").trim();
+        return `${base}_CRLF_${stamp}.txt`;
+      }
+      return `WPS_${stamp}.txt`;
+    }
+
+    function normalizeToCRLF(rawText) {
+      const lines = rawText
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n")
+        .split("\n")
+        .map((line) => line.replace(/[ \t]+$/g, ""))
+        .filter((line, index, arr) => !(line === "" && index === arr.length - 1));
+
+      const nonEmptyLines = lines.filter((line) => line.trim() !== "");
+      return {
+        crlfText: nonEmptyLines.join("\r\n") + "\r\n",
+        previewText: nonEmptyLines.join("\n"),
+        lineCount: nonEmptyLines.length
+      };
+    }
+
+    fileInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = String(e.target.result || "");
+        contentArea.value = text;
+        const detected = extractEstablishmentNumber(text);
+        if (detected && !establishmentNo.value.trim()) {
+          establishmentNo.value = detected;
+        }
+        outputName.value = buildOutputFileName(establishmentNo.value || detected, file.name);
+        statusBox.textContent = `تم تحميل الملف: ${file.name}\nرقم المنشأة المكتشف: ${detected || "غير محدد"}`;
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    establishmentNo.addEventListener("input", () => {
+      const currentFile = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
+      outputName.value = buildOutputFileName(establishmentNo.value, currentFile);
+    });
+
+    formatPreviewBtn.addEventListener("click", () => {
+      const raw = contentArea.value;
+      if (!raw.trim()) {
+        statusBox.textContent = "لا يوجد محتوى لمعالجته.";
+        return;
+      }
+      const detected = establishmentNo.value.trim() || extractEstablishmentNumber(raw);
+      if (detected && !establishmentNo.value.trim()) {
+        establishmentNo.value = detected;
+      }
+      const currentFile = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
+      outputName.value = buildOutputFileName(establishmentNo.value, currentFile);
+
+      const result = normalizeToCRLF(raw);
+      contentArea.value = result.previewText;
+      statusBox.textContent = `تم تنظيف المحتوى ومعاينته.\nعدد الأسطر الفعالة: ${result.lineCount}\nاسم الملف المقترح: ${outputName.value}`;
+    });
+
+    processBtn.addEventListener("click", () => {
+      const raw = contentArea.value;
+      if (!raw.trim()) {
+        statusBox.textContent = "أدخل محتوى الملف أولاً قبل التحميل.";
+        return;
+      }
+
+      const detected = establishmentNo.value.trim() || extractEstablishmentNumber(raw);
+      if (detected && !establishmentNo.value.trim()) {
+        establishmentNo.value = detected;
+      }
+
+      const currentFile = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
+      const finalName = (outputName.value || "").trim() || buildOutputFileName(establishmentNo.value, currentFile);
+      const safeFileName = finalName.toLowerCase().endsWith(".txt") ? finalName : `${finalName}.txt`;
+      outputName.value = safeFileName;
+
+      const result = normalizeToCRLF(raw);
+      const blob = new Blob([result.crlfText], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = safeFileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      statusBox.textContent = `تم تجهيز وتحميل الملف بنجاح.\nاسم الملف: ${safeFileName}\nعدد الأسطر الفعالة: ${result.lineCount}\nالتنسيق: UTF-8 مع فواصل أسطر CRLF`;
+    });
+
+    clearBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      establishmentNo.value = "";
+      outputName.value = "WPS_Processed.txt";
+      contentArea.value = "";
+      statusBox.textContent = "تم مسح جميع الحقول.";
+    });
+  </script>
+</body>
+</html>
