@@ -16,11 +16,12 @@
       --soft: #eef6f5;
       --warn-bg: #fff8eb;
       --warn-border: #f2c97d;
+      --alert-bg: #fef2f2;
+      --alert-border: #fca5a5;
+      --alert-text: #991b1b;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -41,17 +42,8 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
     }
 
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.45rem;
-      color: var(--primary);
-    }
-
-    .subtitle {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--primary); }
+    .subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
 
     .box {
       border: 1px solid var(--border);
@@ -61,12 +53,7 @@
       background: #fafbfc;
     }
 
-    label {
-      display: block;
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 0.95rem;
-    }
+    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.95rem; }
 
     input[type="file"],
     input[type="text"],
@@ -98,9 +85,7 @@
     }
 
     @media (max-width: 640px) {
-      .row {
-        grid-template-columns: 1fr;
-      }
+      .row { grid-template-columns: 1fr; }
     }
 
     .actions {
@@ -120,19 +105,9 @@
       font-family: inherit;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: #e6ecf2;
-      color: var(--text);
-    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e6ecf2; color: var(--text); }
 
     .status {
       margin-top: 14px;
@@ -142,6 +117,12 @@
       border: 1px solid #bfe3df;
       font-size: 0.92rem;
       white-space: pre-line;
+    }
+
+    .status.warn {
+      background: var(--alert-bg);
+      border-color: var(--alert-border);
+      color: var(--alert-text);
     }
 
     .note {
@@ -158,10 +139,10 @@
 <body>
   <div class="container">
     <h1>أبو سلطان - معالج ملفات حماية الأجور</h1>
-    <p class="subtitle">تجهيز ملفات مدد النصية (.txt) وتوحيد فواصل الأسطر (CRLF) وتوليد اسم ملف واضح للتحميل.</p>
+    <p class="subtitle">تجهيز ملفات مدد النصية (.txt) وحفظ الملفات الموقّعة دون إتلاف التوقيع الرقمي.</p>
 
     <div class="note">
-      يتم تنظيف الأسطر الفارغة الزائدة وتوحيد نهاية كل سطر إلى <strong>CRLF (\r\n)</strong> مع إمكانية إضافة سطر فارغ ختامي لتفادي تكرار البصمة عند إعادة الرفع.
+      للملفات التي تحتوي على توقيع رقمي في نهايتها (مثل <code>_w.sign.txt</code>)، استخدم زر <strong>تحميل كما هو بدون تعديل النص</strong> للحفاظ على سلامة التوقيع عند الرفع في منصة مدد.
     </div>
 
     <div class="box">
@@ -186,7 +167,8 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="btn-primary" id="processBtn">معالجة وتحميل الملف (CRLF)</button>
+      <button type="button" class="btn-primary" id="rawDownloadBtn">تحميل كما هو بدون تعديل النص</button>
+      <button type="button" class="btn-secondary" id="processBtn">معالجة وتحميل (CRLF - للمسودات)</button>
       <button type="button" class="btn-secondary" id="formatPreviewBtn">تنظيف ومعاينة فقط</button>
       <button type="button" class="btn-secondary" id="clearBtn">مسح الحقول</button>
     </div>
@@ -199,14 +181,42 @@
     const establishmentNo = document.getElementById("establishmentNo");
     const outputName = document.getElementById("outputName");
     const contentArea = document.getElementById("contentArea");
+    const rawDownloadBtn = document.getElementById("rawDownloadBtn");
     const processBtn = document.getElementById("processBtn");
     const formatPreviewBtn = document.getElementById("formatPreviewBtn");
     const clearBtn = document.getElementById("clearBtn");
     const statusBox = document.getElementById("statusBox");
 
+    let originalFileText = "";
+    let originalUploadedName = "";
+
+    function setStatus(msg, isWarn = false) {
+      statusBox.textContent = msg;
+      statusBox.classList.toggle("warn", isWarn);
+    }
+
+    function hasEmbeddedSignature(text) {
+      const lines = text.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 3) return false;
+      const lastLine = lines[lines.length - 1];
+      return lastLine.length > 60 && /^[A-Za-z0-9+/=]+$/.test(lastLine);
+    }
+
     function extractEstablishmentNumber(text) {
-      const match = text.match(/\b\d{7,12}\b/);
+      const firstLine = (text.split(/\r?\n/)[0] || "").trim();
+      const parts = firstLine.split(/\t+/).map((p) => p.trim()).filter(Boolean);
+      if (parts.length >= 2 && /^\d{7,12}$/.test(parts[1])) {
+        return parts[1];
+      }
+      const match = text.match(/\b\d{7,10}\b/);
       return match ? match[0] : "";
+    }
+
+    function cleanBaseName(name) {
+      return (name || "")
+        .replace(/(\.txt)+$/i, "")
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .trim();
     }
 
     function buildOutputFileName(estCode, originalName) {
@@ -222,9 +232,9 @@
       if (cleanEst) {
         return `WPS_${cleanEst}_${stamp}.txt`;
       }
-      if (originalName && originalName.trim()) {
-        const base = originalName.replace(/\.txt$/i, "").trim();
-        return `${base}_CRLF_${stamp}.txt`;
+      const base = cleanBaseName(originalName);
+      if (base) {
+        return `${base}_${stamp}.txt`;
       }
       return `WPS_${stamp}.txt`;
     }
@@ -234,8 +244,11 @@
         .replace(/\r\n/g, "\n")
         .replace(/\r/g, "\n")
         .split("\n")
-        .map((line) => line.replace(/[ \t]+$/g, ""))
-        .filter((line, index, arr) => !(line === "" && index === arr.length - 1));
+        .map((line) => line.replace(/[ \t]+$/g, ""));
+
+      while (lines.length > 0 && lines[lines.length - 1].trim() === "") {
+        lines.pop();
+      }
 
       const nonEmptyLines = lines.filter((line) => line.trim() !== "");
       return {
@@ -245,6 +258,18 @@
       };
     }
 
+    function triggerDownload(textContent, fileName) {
+      const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     fileInput.addEventListener("change", (event) => {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -252,44 +277,72 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = String(e.target.result || "");
+        originalFileText = text;
+        originalUploadedName = file.name;
         contentArea.value = text;
+
         const detected = extractEstablishmentNumber(text);
         if (detected && !establishmentNo.value.trim()) {
           establishmentNo.value = detected;
         }
         outputName.value = buildOutputFileName(establishmentNo.value || detected, file.name);
-        statusBox.textContent = `تم تحميل الملف: ${file.name}\nرقم المنشأة المكتشف: ${detected || "غير محدد"}`;
+
+        const sigFound = hasEmbeddedSignature(text);
+        setStatus(
+          `تم تحميل الملف: ${file.name}\nرقم المنشأة المكتشف: ${detected || "غير محدد"}` +
+            (sigFound ? "\nتنبيه: تم رصد توقيع رقمي في نهاية الملف؛ استخدم (تحميل كما هو بدون تعديل النص) لعدم كسر التوقيع." : ""),
+          sigFound
+        );
       };
       reader.readAsText(file, "UTF-8");
     });
 
     establishmentNo.addEventListener("input", () => {
-      const currentFile = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
-      outputName.value = buildOutputFileName(establishmentNo.value, currentFile);
+      outputName.value = buildOutputFileName(establishmentNo.value, originalUploadedName);
+    });
+
+    rawDownloadBtn.addEventListener("click", () => {
+      const textToSave = contentArea.value || originalFileText;
+      if (!textToSave.trim()) {
+        setStatus("لا يوجد محتوى لتحميله.");
+        return;
+      }
+
+      const rawName = (outputName.value || "").trim() || originalUploadedName || "WPS_File.txt";
+      const base = cleanBaseName(rawName) || "WPS_File";
+      const safeFileName = `${base}.txt`;
+      outputName.value = safeFileName;
+
+      triggerDownload(textToSave, safeFileName);
+      setStatus(`تم تحميل الملف بنصّه دون إعادة تنسيق:\nالاسم: ${safeFileName}`);
     });
 
     formatPreviewBtn.addEventListener("click", () => {
       const raw = contentArea.value;
       if (!raw.trim()) {
-        statusBox.textContent = "لا يوجد محتوى لمعالجته.";
+        setStatus("لا يوجد محتوى لمعالجته.");
         return;
       }
       const detected = establishmentNo.value.trim() || extractEstablishmentNumber(raw);
       if (detected && !establishmentNo.value.trim()) {
         establishmentNo.value = detected;
       }
-      const currentFile = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
-      outputName.value = buildOutputFileName(establishmentNo.value, currentFile);
+      outputName.value = buildOutputFileName(establishmentNo.value, originalUploadedName);
 
       const result = normalizeToCRLF(raw);
       contentArea.value = result.previewText;
-      statusBox.textContent = `تم تنظيف المحتوى ومعاينته.\nعدد الأسطر الفعالة: ${result.lineCount}\nاسم الملف المقترح: ${outputName.value}`;
+      const sigFound = hasEmbeddedSignature(raw);
+      setStatus(
+        `تم تنظيف المحتوى ومعاينته.\nعدد الأسطر الفعالة: ${result.lineCount}\nاسم الملف المقترح: ${outputName.value}` +
+          (sigFound ? "\nتنبيه: الملف يحتوي على توقيع رقمي؛ أي تعديل نصي قد يرفضه فحص السلامة في مدد." : ""),
+        sigFound
+      );
     });
 
     processBtn.addEventListener("click", () => {
       const raw = contentArea.value;
       if (!raw.trim()) {
-        statusBox.textContent = "أدخل محتوى الملف أولاً قبل التحميل.";
+        setStatus("أدخل محتوى الملف أولاً قبل التحميل.");
         return;
       }
 
@@ -298,32 +351,30 @@
         establishmentNo.value = detected;
       }
 
-      const currentFile = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
-      const finalName = (outputName.value || "").trim() || buildOutputFileName(establishmentNo.value, currentFile);
-      const safeFileName = finalName.toLowerCase().endsWith(".txt") ? finalName : `${finalName}.txt`;
+      const rawName = (outputName.value || "").trim() || buildOutputFileName(establishmentNo.value, originalUploadedName);
+      const base = cleanBaseName(rawName) || "WPS_Processed";
+      const safeFileName = `${base}.txt`;
       outputName.value = safeFileName;
 
       const result = normalizeToCRLF(raw);
-      const blob = new Blob([result.crlfText], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
+      triggerDownload(result.crlfText, safeFileName);
 
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = safeFileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-      statusBox.textContent = `تم تجهيز وتحميل الملف بنجاح.\nاسم الملف: ${safeFileName}\nعدد الأسطر الفعالة: ${result.lineCount}\nالتنسيق: UTF-8 مع فواصل أسطر CRLF`;
+      const sigFound = hasEmbeddedSignature(raw);
+      setStatus(
+        `تم تجهيز وتحميل الملف (CRLF).\nاسم الملف: ${safeFileName}\nعدد الأسطر الفعالة: ${result.lineCount}` +
+          (sigFound ? "\nتحذير: الملف كان يحوي توقيعاً رقمياً؛ إذا فشل في مدد فاستخدم زر (تحميل كما هو بدون تعديل النص)." : ""),
+        sigFound
+      );
     });
 
     clearBtn.addEventListener("click", () => {
       fileInput.value = "";
+      originalFileText = "";
+      originalUploadedName = "";
       establishmentNo.value = "";
       outputName.value = "WPS_Processed.txt";
       contentArea.value = "";
-      statusBox.textContent = "تم مسح جميع الحقول.";
+      setStatus("تم مسح جميع الحقول.");
     });
   </script>
 </body>
