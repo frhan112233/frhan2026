@@ -16,9 +16,6 @@
       --soft: #eef6f5;
       --warn-bg: #fff8eb;
       --warn-border: #f2c97d;
-      --alert-bg: #fef2f2;
-      --alert-border: #fca5a5;
-      --alert-text: #991b1b;
     }
 
     * { box-sizing: border-box; }
@@ -119,12 +116,6 @@
       white-space: pre-line;
     }
 
-    .status.warn {
-      background: var(--alert-bg);
-      border-color: var(--alert-border);
-      color: var(--alert-text);
-    }
-
     .note {
       background: var(--warn-bg);
       border: 1px solid var(--warn-border);
@@ -139,10 +130,10 @@
 <body>
   <div class="container">
     <h1>أبو سلطان - معالج ملفات حماية الأجور</h1>
-    <p class="subtitle">تجهيز ملفات مدد النصية (.txt) وحفظ الملفات الموقّعة دون إتلاف التوقيع الرقمي.</p>
+    <p class="subtitle">تجهيز ملفات المسودات النصية (.txt) وضبط نهايات الأسطر (CRLF) واسم الملف.</p>
 
     <div class="note">
-      للملفات التي تحتوي على توقيع رقمي في نهايتها (مثل <code>_w.sign.txt</code>)، استخدم زر <strong>تحميل كما هو بدون تعديل النص</strong> للحفاظ على سلامة التوقيع عند الرفع في منصة مدد.
+      ملاحظة نظامية وفنية: الملفات الموقّعة رقمياً (مثل <code>_w.sign.txt</code>) مرتبطة بمحتواها وتاريخها وقت التوقيع؛ أي تعديل عليها يُبطل التحقق في منصة مدد. استخدم هذه الأداة للمسودات قبل التوقيع أو لتسمية الملفات دون تعديل محتوى الموقّع.
     </div>
 
     <div class="box">
@@ -167,9 +158,8 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="btn-primary" id="rawDownloadBtn">تحميل كما هو بدون تعديل النص</button>
-      <button type="button" class="btn-secondary" id="processBtn">معالجة وتحميل (CRLF - للمسودات)</button>
-      <button type="button" class="btn-secondary" id="formatPreviewBtn">تنظيف ومعاينة فقط</button>
+      <button type="button" class="btn-primary" id="processBtn">معالجة وتحميل الملف (CRLF)</button>
+      <button type="button" class="btn-secondary" id="rawBtn">تحميل النص كما هو</button>
       <button type="button" class="btn-secondary" id="clearBtn">مسح الحقول</button>
     </div>
 
@@ -181,25 +171,16 @@
     const establishmentNo = document.getElementById("establishmentNo");
     const outputName = document.getElementById("outputName");
     const contentArea = document.getElementById("contentArea");
-    const rawDownloadBtn = document.getElementById("rawDownloadBtn");
     const processBtn = document.getElementById("processBtn");
-    const formatPreviewBtn = document.getElementById("formatPreviewBtn");
+    const rawBtn = document.getElementById("rawBtn");
     const clearBtn = document.getElementById("clearBtn");
     const statusBox = document.getElementById("statusBox");
 
-    let originalFileText = "";
-    let originalUploadedName = "";
-
-    function setStatus(msg, isWarn = false) {
-      statusBox.textContent = msg;
-      statusBox.classList.toggle("warn", isWarn);
-    }
-
-    function hasEmbeddedSignature(text) {
-      const lines = text.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
-      if (lines.length < 3) return false;
-      const lastLine = lines[lines.length - 1];
-      return lastLine.length > 60 && /^[A-Za-z0-9+/=]+$/.test(lastLine);
+    function cleanBaseName(name) {
+      return (name || "")
+        .replace(/(\.txt)+$/i, "")
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .trim();
     }
 
     function extractEstablishmentNumber(text) {
@@ -212,13 +193,6 @@
       return match ? match[0] : "";
     }
 
-    function cleanBaseName(name) {
-      return (name || "")
-        .replace(/(\.txt)+$/i, "")
-        .replace(/[\\/:*?"<>|]+/g, "_")
-        .trim();
-    }
-
     function buildOutputFileName(estCode, originalName) {
       const cleanEst = (estCode || "").trim();
       const now = new Date();
@@ -229,14 +203,9 @@
         String(now.getHours()).padStart(2, "0") +
         String(now.getMinutes()).padStart(2, "0");
 
-      if (cleanEst) {
-        return `WPS_${cleanEst}_${stamp}.txt`;
-      }
+      if (cleanEst) return `WPS_${cleanEst}_${stamp}.txt`;
       const base = cleanBaseName(originalName);
-      if (base) {
-        return `${base}_${stamp}.txt`;
-      }
-      return `WPS_${stamp}.txt`;
+      return base ? `${base}_${stamp}.txt` : `WPS_${stamp}.txt`;
     }
 
     function normalizeToCRLF(rawText) {
@@ -251,130 +220,65 @@
       }
 
       const nonEmptyLines = lines.filter((line) => line.trim() !== "");
-      return {
-        crlfText: nonEmptyLines.join("\r\n") + "\r\n",
-        previewText: nonEmptyLines.join("\n"),
-        lineCount: nonEmptyLines.length
-      };
+      return nonEmptyLines.join("\r\n") + "\r\n";
     }
 
-    function triggerDownload(textContent, fileName) {
-      const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+    function downloadFile(content, name) {
+      const safeName = `${cleanBaseName(name) || "WPS_File"}.txt`;
+      outputName.value = safeName;
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return safeName;
     }
 
-    fileInput.addEventListener("change", (event) => {
-      const file = event.target.files && event.target.files[0];
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = (e) => {
-        const text = String(e.target.result || "");
-        originalFileText = text;
-        originalUploadedName = file.name;
+      reader.onload = (ev) => {
+        const text = String(ev.target.result || "");
         contentArea.value = text;
-
         const detected = extractEstablishmentNumber(text);
-        if (detected && !establishmentNo.value.trim()) {
-          establishmentNo.value = detected;
-        }
+        if (detected && !establishmentNo.value.trim()) establishmentNo.value = detected;
         outputName.value = buildOutputFileName(establishmentNo.value || detected, file.name);
-
-        const sigFound = hasEmbeddedSignature(text);
-        setStatus(
-          `تم تحميل الملف: ${file.name}\nرقم المنشأة المكتشف: ${detected || "غير محدد"}` +
-            (sigFound ? "\nتنبيه: تم رصد توقيع رقمي في نهاية الملف؛ استخدم (تحميل كما هو بدون تعديل النص) لعدم كسر التوقيع." : ""),
-          sigFound
-        );
+        statusBox.textContent = `تم تحميل الملف: ${file.name}\nرقم المنشأة المكتشف: ${detected || "غير محدد"}`;
       };
       reader.readAsText(file, "UTF-8");
-    });
-
-    establishmentNo.addEventListener("input", () => {
-      outputName.value = buildOutputFileName(establishmentNo.value, originalUploadedName);
-    });
-
-    rawDownloadBtn.addEventListener("click", () => {
-      const textToSave = contentArea.value || originalFileText;
-      if (!textToSave.trim()) {
-        setStatus("لا يوجد محتوى لتحميله.");
-        return;
-      }
-
-      const rawName = (outputName.value || "").trim() || originalUploadedName || "WPS_File.txt";
-      const base = cleanBaseName(rawName) || "WPS_File";
-      const safeFileName = `${base}.txt`;
-      outputName.value = safeFileName;
-
-      triggerDownload(textToSave, safeFileName);
-      setStatus(`تم تحميل الملف بنصّه دون إعادة تنسيق:\nالاسم: ${safeFileName}`);
-    });
-
-    formatPreviewBtn.addEventListener("click", () => {
-      const raw = contentArea.value;
-      if (!raw.trim()) {
-        setStatus("لا يوجد محتوى لمعالجته.");
-        return;
-      }
-      const detected = establishmentNo.value.trim() || extractEstablishmentNumber(raw);
-      if (detected && !establishmentNo.value.trim()) {
-        establishmentNo.value = detected;
-      }
-      outputName.value = buildOutputFileName(establishmentNo.value, originalUploadedName);
-
-      const result = normalizeToCRLF(raw);
-      contentArea.value = result.previewText;
-      const sigFound = hasEmbeddedSignature(raw);
-      setStatus(
-        `تم تنظيف المحتوى ومعاينته.\nعدد الأسطر الفعالة: ${result.lineCount}\nاسم الملف المقترح: ${outputName.value}` +
-          (sigFound ? "\nتنبيه: الملف يحتوي على توقيع رقمي؛ أي تعديل نصي قد يرفضه فحص السلامة في مدد." : ""),
-        sigFound
-      );
     });
 
     processBtn.addEventListener("click", () => {
       const raw = contentArea.value;
       if (!raw.trim()) {
-        setStatus("أدخل محتوى الملف أولاً قبل التحميل.");
+        statusBox.textContent = "أدخل محتوى الملف أولاً.";
         return;
       }
+      const saved = downloadFile(normalizeToCRLF(raw), outputName.value);
+      statusBox.textContent = `تم تجهيز وتحميل الملف (CRLF): ${saved}`;
+    });
 
-      const detected = establishmentNo.value.trim() || extractEstablishmentNumber(raw);
-      if (detected && !establishmentNo.value.trim()) {
-        establishmentNo.value = detected;
+    rawBtn.addEventListener("click", () => {
+      const raw = contentArea.value;
+      if (!raw.trim()) {
+        statusBox.textContent = "لا يوجد محتوى لتحميله.";
+        return;
       }
-
-      const rawName = (outputName.value || "").trim() || buildOutputFileName(establishmentNo.value, originalUploadedName);
-      const base = cleanBaseName(rawName) || "WPS_Processed";
-      const safeFileName = `${base}.txt`;
-      outputName.value = safeFileName;
-
-      const result = normalizeToCRLF(raw);
-      triggerDownload(result.crlfText, safeFileName);
-
-      const sigFound = hasEmbeddedSignature(raw);
-      setStatus(
-        `تم تجهيز وتحميل الملف (CRLF).\nاسم الملف: ${safeFileName}\nعدد الأسطر الفعالة: ${result.lineCount}` +
-          (sigFound ? "\nتحذير: الملف كان يحوي توقيعاً رقمياً؛ إذا فشل في مدد فاستخدم زر (تحميل كما هو بدون تعديل النص)." : ""),
-        sigFound
-      );
+      const saved = downloadFile(raw, outputName.value);
+      statusBox.textContent = `تم تحميل النص كما هو: ${saved}`;
     });
 
     clearBtn.addEventListener("click", () => {
       fileInput.value = "";
-      originalFileText = "";
-      originalUploadedName = "";
       establishmentNo.value = "";
       outputName.value = "WPS_Processed.txt";
       contentArea.value = "";
-      setStatus("تم مسح جميع الحقول.");
+      statusBox.textContent = "تم مسح الحقول.";
     });
   </script>
 </body>
