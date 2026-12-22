@@ -16,6 +16,8 @@
       --soft: #eef6f5;
       --warn-bg: #fff8eb;
       --warn-border: #f2c97d;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
     }
 
     * { box-sizing: border-box; }
@@ -30,7 +32,7 @@
     }
 
     .container {
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -66,7 +68,7 @@
     }
 
     textarea {
-      min-height: 190px;
+      min-height: 200px;
       resize: vertical;
       direction: ltr;
       text-align: left;
@@ -96,7 +98,7 @@
       border: none;
       border-radius: 8px;
       padding: 10px 16px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
@@ -105,6 +107,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: #e6ecf2; color: var(--text); }
+    .btn-warn { background: #fef3c7; color: #78350f; border: 1px solid #f59e0b; }
 
     .status {
       margin-top: 14px;
@@ -114,6 +117,18 @@
       border: 1px solid #bfe3df;
       font-size: 0.92rem;
       white-space: pre-line;
+    }
+
+    .status.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #5c4311;
+    }
+
+    .status.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: #7f1d1d;
     }
 
     .note {
@@ -130,10 +145,10 @@
 <body>
   <div class="container">
     <h1>أبو سلطان - معالج ملفات حماية الأجور</h1>
-    <p class="subtitle">تجهيز ملفات المسودات النصية (.txt) وضبط نهايات الأسطر (CRLF) واسم الملف.</p>
+    <p class="subtitle">تجهيز ملفات المسودات النصية (.txt) وضبط نهايات الأسطر (CRLF) وفحص ذيل Base64 ومطابقة المبالغ.</p>
 
     <div class="note">
-      ملاحظة نظامية وفنية: الملفات الموقّعة رقمياً (مثل <code>_w.sign.txt</code>) مرتبطة بمحتواها وتاريخها وقت التوقيع؛ أي تعديل عليها يُبطل التحقق في منصة مدد. استخدم هذه الأداة للمسودات قبل التوقيع أو لتسمية الملفات دون تعديل محتوى الموقّع.
+      ملاحظة نظامية وفنية: الملفات الموقّعة أو المحتوية على ذيل Base64 بعد الفاصل <code>-</code> مرتبطة بحالتها وقت التصدير؛ أي تعديل على المحتوى قد يُبطل التحقق في منصة مدد. استخدم التنظيف للمسودات أو للمقارنة فقط.
     </div>
 
     <div class="box">
@@ -159,6 +174,7 @@
 
     <div class="actions">
       <button type="button" class="btn-primary" id="processBtn">معالجة وتحميل الملف (CRLF)</button>
+      <button type="button" class="btn-warn" id="stripTailBtn">إزالة ذيل Base64 (نص خام)</button>
       <button type="button" class="btn-secondary" id="rawBtn">تحميل النص كما هو</button>
       <button type="button" class="btn-secondary" id="clearBtn">مسح الحقول</button>
     </div>
@@ -172,15 +188,70 @@
     const outputName = document.getElementById("outputName");
     const contentArea = document.getElementById("contentArea");
     const processBtn = document.getElementById("processBtn");
+    const stripTailBtn = document.getElementById("stripTailBtn");
     const rawBtn = document.getElementById("rawBtn");
     const clearBtn = document.getElementById("clearBtn");
     const statusBox = document.getElementById("statusBox");
+
+    function setStatus(msg, type = "ok") {
+      statusBox.className = "status" + (type === "warn" ? " warn" : type === "err" ? " err" : "");
+      statusBox.textContent = msg;
+    }
 
     function cleanBaseName(name) {
       return (name || "")
         .replace(/(\.txt)+$/i, "")
         .replace(/[\\/:*?"<>|]+/g, "_")
         .trim();
+    }
+
+    function parseAmount(raw) {
+      const cleaned = String(raw || "").trim().replace(/,/g, ".");
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function splitTailBase64(rawText) {
+      const normalized = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      const match = normalized.match(/\n-\n([A-Za-z0-9+/=\s]+)$/);
+      if (!match) return { body: normalized, tail: "" };
+      const idx = normalized.lastIndexOf("\n-\n");
+      return {
+        body: normalized.slice(0, idx),
+        tail: normalized.slice(idx + 3).trim()
+      };
+    }
+
+    function inspectBatch(rawText) {
+      const { body, tail } = splitTailBase64(rawText);
+      const lines = body.split("\n").filter((l) => l.trim() !== "");
+      const header = lines[0] || "";
+      const headerCols = header.split("\t").map((c) => c.trim());
+      const headerTotal = headerCols.length >= 6 ? parseAmount(headerCols[5]) : null;
+
+      let rowsSum = 0;
+      let rowCount = 0;
+      for (const line of lines.slice(1)) {
+        const cols = line.split("\t");
+        const amt = parseAmount(cols[0]);
+        if (amt !== null) {
+          rowsSum += amt;
+          rowCount += 1;
+        }
+      }
+
+      const diff =
+        headerTotal !== null && rowCount > 0
+          ? Math.abs(rowsSum - headerTotal)
+          : null;
+
+      return {
+        hasTail: Boolean(tail),
+        rowCount,
+        rowsSum: Number(rowsSum.toFixed(2)),
+        headerTotal: headerTotal !== null ? Number(headerTotal.toFixed(2)) : null,
+        diff: diff !== null ? Number(diff.toFixed(2)) : null
+      };
     }
 
     function extractEstablishmentNumber(text) {
@@ -208,8 +279,9 @@
       return base ? `${base}_${stamp}.txt` : `WPS_${stamp}.txt`;
     }
 
-    function normalizeToCRLF(rawText) {
-      const lines = rawText
+    function normalizeToCRLF(rawText, keepTail = true) {
+      const { body, tail } = keepTail ? splitTailBase64(rawText) : { body: rawText, tail: "" };
+      const lines = body
         .replace(/\r\n/g, "\n")
         .replace(/\r/g, "\n")
         .split("\n")
@@ -220,7 +292,11 @@
       }
 
       const nonEmptyLines = lines.filter((line) => line.trim() !== "");
-      return nonEmptyLines.join("\r\n") + "\r\n";
+      let out = nonEmptyLines.join("\r\n") + "\r\n";
+      if (keepTail && tail) {
+        out += `-\r\n${tail.replace(/\r?\n/g, "\r\n")}\r\n`;
+      }
+      return out;
     }
 
     function downloadFile(content, name) {
@@ -238,6 +314,21 @@
       return safeName;
     }
 
+    function renderInspection(prefixLines, text) {
+      const info = inspectBatch(text);
+      const summary = [
+        ...prefixLines,
+        `عدد صفوف الرواتب: ${info.rowCount}`,
+        info.headerTotal !== null ? `إجمالي الترويسة: ${info.headerTotal}` : null,
+        info.rowCount > 0 ? `مجموع الصفوف: ${info.rowsSum}` : null,
+        info.diff !== null ? `فرق المطابقة: ${info.diff}` : null,
+        info.hasTail ? "تنبيه: الملف يحتوي على ذيل Base64 بعد (-)." : "لا يوجد ذيل Base64."
+      ].filter(Boolean);
+
+      const type = info.diff !== null && info.diff > 0.05 ? "err" : info.hasTail ? "warn" : "ok";
+      setStatus(summary.join("\n"), type);
+    }
+
     fileInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -248,7 +339,10 @@
         const detected = extractEstablishmentNumber(text);
         if (detected && !establishmentNo.value.trim()) establishmentNo.value = detected;
         outputName.value = buildOutputFileName(establishmentNo.value || detected, file.name);
-        statusBox.textContent = `تم تحميل الملف: ${file.name}\nرقم المنشأة المكتشف: ${detected || "غير محدد"}`;
+        renderInspection([
+          `تم تحميل الملف: ${file.name}`,
+          `رقم المنشأة المكتشف: ${detected || "غير محدد"}`
+        ], text);
       };
       reader.readAsText(file, "UTF-8");
     });
@@ -256,21 +350,32 @@
     processBtn.addEventListener("click", () => {
       const raw = contentArea.value;
       if (!raw.trim()) {
-        statusBox.textContent = "أدخل محتوى الملف أولاً.";
+        setStatus("أدخل محتوى الملف أولاً.", "err");
         return;
       }
-      const saved = downloadFile(normalizeToCRLF(raw), outputName.value);
-      statusBox.textContent = `تم تجهيز وتحميل الملف (CRLF): ${saved}`;
+      const saved = downloadFile(normalizeToCRLF(raw, true), outputName.value);
+      renderInspection([`تم تجهيز وتحميل الملف (CRLF مع حفظ الذيل): ${saved}`], raw);
+    });
+
+    stripTailBtn.addEventListener("click", () => {
+      const raw = contentArea.value;
+      if (!raw.trim()) {
+        setStatus("أدخل محتوى الملف أولاً.", "err");
+        return;
+      }
+      const cleaned = normalizeToCRLF(raw, false);
+      const saved = downloadFile(cleaned, `${cleanBaseName(outputName.value)}_NO_TAIL`);
+      renderInspection([`تم تصدير النص بدون ذيل Base64: ${saved}`], cleaned);
     });
 
     rawBtn.addEventListener("click", () => {
       const raw = contentArea.value;
       if (!raw.trim()) {
-        statusBox.textContent = "لا يوجد محتوى لتحميله.";
+        setStatus("لا يوجد محتوى لتحميله.", "err");
         return;
       }
       const saved = downloadFile(raw, outputName.value);
-      statusBox.textContent = `تم تحميل النص كما هو: ${saved}`;
+      renderInspection([`تم تحميل النص كما هو: ${saved}`], raw);
     });
 
     clearBtn.addEventListener("click", () => {
@@ -278,7 +383,7 @@
       establishmentNo.value = "";
       outputName.value = "WPS_Processed.txt";
       contentArea.value = "";
-      statusBox.textContent = "تم مسح الحقول.";
+      setStatus("تم مسح الحقول.", "ok");
     });
   </script>
 </body>
