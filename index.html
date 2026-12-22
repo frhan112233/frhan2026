@@ -19,137 +19,53 @@
       --err-bg: #fef2f2;
       --err-border: #fca5a5;
     }
-
     * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      padding: 20px;
+      margin: 0; padding: 20px;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      background: var(--bg); color: var(--text); line-height: 1.6;
     }
-
     .container {
-      max-width: 840px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+      max-width: 860px; margin: 0 auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 14px; padding: 22px;
     }
-
     h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--primary); }
-    .subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
-
+    .subtitle { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
     .box {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 16px;
-      background: #fafbfc;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-bottom: 14px; background: #fafbfc;
     }
-
     label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.95rem; }
-
-    input[type="file"],
-    input[type="text"],
+    input[type="file"], input[type="text"], textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 0.95rem; background: #fff; color: var(--text);
+    }
     textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--text);
-      font-family: inherit;
+      min-height: 200px; resize: vertical; direction: ltr; text-align: left;
+      font-family: Consolas, Monaco, "Courier New", monospace; font-size: 0.86rem;
     }
-
-    textarea {
-      min-height: 200px;
-      resize: vertical;
-      direction: ltr;
-      text-align: left;
-      font-family: Consolas, Monaco, "Courier New", monospace;
-      font-size: 0.88rem;
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 640px) {
-      .row { grid-template-columns: 1fr; }
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
     button {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
+      border: none; border-radius: 8px; padding: 10px 15px;
+      font-size: 0.92rem; font-weight: 700; cursor: pointer;
     }
-
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: #e6ecf2; color: var(--text); }
     .btn-warn { background: #fef3c7; color: #78350f; border: 1px solid #f59e0b; }
-
     .status {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: var(--soft);
-      border: 1px solid #bfe3df;
-      font-size: 0.92rem;
-      white-space: pre-line;
+      margin-top: 14px; padding: 12px 14px; border-radius: 8px;
+      background: var(--soft); border: 1px solid #bfe3df; white-space: pre-line; font-size: 0.92rem;
     }
-
-    .status.warn {
-      background: var(--warn-bg);
-      border-color: var(--warn-border);
-      color: #5c4311;
-    }
-
-    .status.err {
-      background: var(--err-bg);
-      border-color: var(--err-border);
-      color: #7f1d1d;
-    }
-
-    .note {
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      color: #5c4311;
-      margin-bottom: 16px;
-    }
+    .status.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #5c4311; }
+    .status.err { background: var(--err-bg); border-color: var(--err-border); color: #7f1d1d; }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>أبو سلطان - معالج ملفات حماية الأجور</h1>
-    <p class="subtitle">تجهيز ملفات المسودات النصية (.txt) وضبط نهايات الأسطر (CRLF) وفحص ذيل Base64 ومطابقة المبالغ.</p>
-
-    <div class="note">
-      ملاحظة نظامية وفنية: الملفات الموقّعة أو المحتوية على ذيل Base64 بعد الفاصل <code>-</code> مرتبطة بحالتها وقت التصدير؛ أي تعديل على المحتوى قد يُبطل التحقق في منصة مدد. استخدم التنظيف للمسودات أو للمقارنة فقط.
-    </div>
+    <p class="subtitle">تصدير ملفات CRLF وفحص المطابقة وتوليد نسخ مرقّمة بنمط elmnfz (دون ادعاء إنشاء توقيع تشفيري جديد).</p>
 
     <div class="box">
       <label for="fileInput">اختر ملف الأجور (.txt)</label>
@@ -158,25 +74,25 @@
 
     <div class="row">
       <div class="box" style="margin-bottom:0;">
-        <label for="establishmentNo">رقم المنشأة (اختياري للاستخراج التلقائي)</label>
-        <input type="text" id="establishmentNo" placeholder="يُستخرج تلقائياً إن وُجد" />
+        <label for="batchCode">رمز الملف الأساسي (مثال: 1-2173159)</label>
+        <input type="text" id="batchCode" value="1-2173159" />
       </div>
       <div class="box" style="margin-bottom:0;">
         <label for="outputName">اسم الملف الناتج</label>
-        <input type="text" id="outputName" value="WPS_Processed.txt" />
+        <input type="text" id="outputName" value="1-2173159.txt" />
       </div>
     </div>
 
     <div class="box">
       <label for="contentArea">محتوى الملف</label>
-      <textarea id="contentArea" placeholder="اختر ملف .txt أو الصق محتوى ملف الأجور هنا..."></textarea>
+      <textarea id="contentArea"></textarea>
     </div>
 
     <div class="actions">
-      <button type="button" class="btn-primary" id="processBtn">معالجة وتحميل الملف (CRLF)</button>
-      <button type="button" class="btn-warn" id="stripTailBtn">إزالة ذيل Base64 (نص خام)</button>
-      <button type="button" class="btn-secondary" id="rawBtn">تحميل النص كما هو</button>
-      <button type="button" class="btn-secondary" id="clearBtn">مسح الحقول</button>
+      <button type="button" class="btn-primary" id="exportBundleBtn">تصدير 3 نسخ (elmnfz1-3)</button>
+      <button type="button" class="btn-secondary" id="processBtn">تحميل نسخة CRLF واحدة</button>
+      <button type="button" class="btn-warn" id="stripTailBtn">إزالة ذيل Base64</button>
+      <button type="button" class="btn-secondary" id="clearBtn">مسح</button>
     </div>
 
     <div class="status" id="statusBox">بانتظار اختيار ملف أو لصق المحتوى.</div>
@@ -184,205 +100,127 @@
 
   <script>
     const fileInput = document.getElementById("fileInput");
-    const establishmentNo = document.getElementById("establishmentNo");
+    const batchCode = document.getElementById("batchCode");
     const outputName = document.getElementById("outputName");
     const contentArea = document.getElementById("contentArea");
-    const processBtn = document.getElementById("processBtn");
-    const stripTailBtn = document.getElementById("stripTailBtn");
-    const rawBtn = document.getElementById("rawBtn");
-    const clearBtn = document.getElementById("clearBtn");
     const statusBox = document.getElementById("statusBox");
+    let baselineBodyHash = "";
 
     function setStatus(msg, type = "ok") {
       statusBox.className = "status" + (type === "warn" ? " warn" : type === "err" ? " err" : "");
       statusBox.textContent = msg;
     }
 
-    function cleanBaseName(name) {
-      return (name || "")
-        .replace(/(\.txt)+$/i, "")
-        .replace(/[\\/:*?"<>|]+/g, "_")
-        .trim();
+    function splitTail(raw) {
+      const norm = raw.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      const idx = norm.lastIndexOf("\n-\n");
+      if (idx === -1) return { body: norm, tail: "" };
+      return { body: norm.slice(0, idx), tail: norm.slice(idx + 3).trim() };
     }
 
-    function parseAmount(raw) {
-      const cleaned = String(raw || "").trim().replace(/,/g, ".");
-      const num = Number(cleaned);
-      return Number.isFinite(num) ? num : null;
+    function normalizeBody(body) {
+      const lines = body.split("\n").map((l) => l.replace(/[ \t]+$/g, ""));
+      while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
+      return lines.join("\r\n") + "\r\n";
     }
 
-    function splitTailBase64(rawText) {
-      const normalized = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-      const match = normalized.match(/\n-\n([A-Za-z0-9+/=\s]+)$/);
-      if (!match) return { body: normalized, tail: "" };
-      const idx = normalized.lastIndexOf("\n-\n");
-      return {
-        body: normalized.slice(0, idx),
-        tail: normalized.slice(idx + 3).trim()
-      };
+    function simpleHash(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+      return String(h);
     }
 
-    function inspectBatch(rawText) {
-      const { body, tail } = splitTailBase64(rawText);
+    function parseAmount(s) {
+      const n = Number(String(s || "").trim().replace(/,/g, "."));
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function inspect(raw) {
+      const { body, tail } = splitTail(raw);
       const lines = body.split("\n").filter((l) => l.trim() !== "");
-      const header = lines[0] || "";
-      const headerCols = header.split("\t").map((c) => c.trim());
-      const headerTotal = headerCols.length >= 6 ? parseAmount(headerCols[5]) : null;
-
-      let rowsSum = 0;
-      let rowCount = 0;
-      for (const line of lines.slice(1)) {
-        const cols = line.split("\t");
-        const amt = parseAmount(cols[0]);
-        if (amt !== null) {
-          rowsSum += amt;
-          rowCount += 1;
-        }
+      const hCols = (lines[0] || "").split("\t").map((c) => c.trim());
+      const headerTotal = hCols.length >= 6 ? parseAmount(hCols[5]) : null;
+      let sum = 0, count = 0;
+      for (const l of lines.slice(1)) {
+        const amt = parseAmount(l.split("\t")[0]);
+        if (amt !== null) { sum += amt; count++; }
       }
-
-      const diff =
-        headerTotal !== null && rowCount > 0
-          ? Math.abs(rowsSum - headerTotal)
-          : null;
-
-      return {
-        hasTail: Boolean(tail),
-        rowCount,
-        rowsSum: Number(rowsSum.toFixed(2)),
-        headerTotal: headerTotal !== null ? Number(headerTotal.toFixed(2)) : null,
-        diff: diff !== null ? Number(diff.toFixed(2)) : null
-      };
+      const diff = headerTotal !== null && count > 0 ? Math.abs(sum - headerTotal) : null;
+      const bodyChanged = baselineBodyHash && simpleHash(body.trim()) !== baselineBodyHash;
+      return { count, sum: +sum.toFixed(2), headerTotal, diff: diff !== null ? +diff.toFixed(2) : null, hasTail: Boolean(tail), bodyChanged };
     }
 
-    function extractEstablishmentNumber(text) {
-      const firstLine = (text.split(/\r?\n/)[0] || "").trim();
-      const parts = firstLine.split(/\t+/).map((p) => p.trim()).filter(Boolean);
-      if (parts.length >= 2 && /^\d{7,12}$/.test(parts[1])) {
-        return parts[1];
-      }
-      const match = text.match(/\b\d{7,10}\b/);
-      return match ? match[0] : "";
+    function downloadText(text, name) {
+      const safe = (name || "output").replace(/\.txt$/i, "") + ".txt";
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = safe;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function buildOutputFileName(estCode, originalName) {
-      const cleanEst = (estCode || "").trim();
-      const now = new Date();
-      const stamp =
-        now.getFullYear().toString() +
-        String(now.getMonth() + 1).padStart(2, "0") +
-        String(now.getDate()).padStart(2, "0") + "_" +
-        String(now.getHours()).padStart(2, "0") +
-        String(now.getMinutes()).padStart(2, "0");
-
-      if (cleanEst) return `WPS_${cleanEst}_${stamp}.txt`;
-      const base = cleanBaseName(originalName);
-      return base ? `${base}_${stamp}.txt` : `WPS_${stamp}.txt`;
-    }
-
-    function normalizeToCRLF(rawText, keepTail = true) {
-      const { body, tail } = keepTail ? splitTailBase64(rawText) : { body: rawText, tail: "" };
-      const lines = body
-        .replace(/\r\n/g, "\n")
-        .replace(/\r/g, "\n")
-        .split("\n")
-        .map((line) => line.replace(/[ \t]+$/g, ""));
-
-      while (lines.length > 0 && lines[lines.length - 1].trim() === "") {
-        lines.pop();
-      }
-
-      const nonEmptyLines = lines.filter((line) => line.trim() !== "");
-      let out = nonEmptyLines.join("\r\n") + "\r\n";
-      if (keepTail && tail) {
-        out += `-\r\n${tail.replace(/\r?\n/g, "\r\n")}\r\n`;
-      }
+    function buildOutput(raw, keepTail) {
+      const { body, tail } = splitTail(raw);
+      let out = normalizeBody(body);
+      if (keepTail && tail) out += `-\r\n${tail}\r\n`;
       return out;
     }
 
-    function downloadFile(content, name) {
-      const safeName = `${cleanBaseName(name) || "WPS_File"}.txt`;
-      outputName.value = safeName;
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = safeName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      return safeName;
-    }
-
-    function renderInspection(prefixLines, text) {
-      const info = inspectBatch(text);
-      const summary = [
-        ...prefixLines,
-        `عدد صفوف الرواتب: ${info.rowCount}`,
-        info.headerTotal !== null ? `إجمالي الترويسة: ${info.headerTotal}` : null,
-        info.rowCount > 0 ? `مجموع الصفوف: ${info.rowsSum}` : null,
-        info.diff !== null ? `فرق المطابقة: ${info.diff}` : null,
-        info.hasTail ? "تنبيه: الملف يحتوي على ذيل Base64 بعد (-)." : "لا يوجد ذيل Base64."
-      ].filter(Boolean);
-
-      const type = info.diff !== null && info.diff > 0.05 ? "err" : info.hasTail ? "warn" : "ok";
-      setStatus(summary.join("\n"), type);
-    }
-
     fileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const text = String(ev.target.result || "");
-        contentArea.value = text;
-        const detected = extractEstablishmentNumber(text);
-        if (detected && !establishmentNo.value.trim()) establishmentNo.value = detected;
-        outputName.value = buildOutputFileName(establishmentNo.value || detected, file.name);
-        renderInspection([
-          `تم تحميل الملف: ${file.name}`,
-          `رقم المنشأة المكتشف: ${detected || "غير محدد"}`
-        ], text);
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const raw = String(ev.target.result || "");
+        contentArea.value = raw;
+        const { body } = splitTail(raw);
+        baselineBodyHash = simpleHash(body.trim());
+        const base = f.name.replace(/\s*elmnfz.*$/i, "").replace(/\.txt$/i, "");
+        batchCode.value = base || "1-2173159";
+        outputName.value = f.name;
+        const info = inspect(raw);
+        setStatus(
+          `الصفوف: ${info.count} | الترويسة: ${info.headerTotal ?? "-"} | المجموع: ${info.sum} | الفرق: ${info.diff ?? "-"}\n` +
+          (info.hasTail ? "يوجد ذيل Base64 (سيُحفظ فقط إذا لم تعدّل محتوى الرواتب)." : "لا يوجد ذيل Base64."),
+          info.hasTail ? "warn" : "ok"
+        );
       };
-      reader.readAsText(file, "UTF-8");
+      r.readAsText(f, "UTF-8");
     });
 
-    processBtn.addEventListener("click", () => {
+    document.getElementById("exportBundleBtn").addEventListener("click", () => {
       const raw = contentArea.value;
-      if (!raw.trim()) {
-        setStatus("أدخل محتوى الملف أولاً.", "err");
-        return;
-      }
-      const saved = downloadFile(normalizeToCRLF(raw, true), outputName.value);
-      renderInspection([`تم تجهيز وتحميل الملف (CRLF مع حفظ الذيل): ${saved}`], raw);
+      if (!raw.trim()) return setStatus("أدخل محتوى الملف أولاً.", "err");
+      const info = inspect(raw);
+      const code = (batchCode.value || "1-2173159").trim();
+      const content = buildOutput(raw, true);
+      [1, 2, 3].forEach((n, i) => {
+        setTimeout(() => downloadText(content, `${code} elmnfz${n}`), i * 250);
+      });
+      setStatus(
+        `تم تصدير 3 نسخ (${code} elmnfz1..3) بـ CRLF.` +
+        (info.bodyChanged ? "\nتحذير: تم تعديل نص الرواتب؛ الذيل المنسوخ لن يكون توقيعاً صحيحاً للتعديلات الجديدة." : ""),
+        info.bodyChanged ? "err" : "warn"
+      );
     });
 
-    stripTailBtn.addEventListener("click", () => {
+    document.getElementById("processBtn").addEventListener("click", () => {
       const raw = contentArea.value;
-      if (!raw.trim()) {
-        setStatus("أدخل محتوى الملف أولاً.", "err");
-        return;
-      }
-      const cleaned = normalizeToCRLF(raw, false);
-      const saved = downloadFile(cleaned, `${cleanBaseName(outputName.value)}_NO_TAIL`);
-      renderInspection([`تم تصدير النص بدون ذيل Base64: ${saved}`], cleaned);
+      if (!raw.trim()) return setStatus("أدخل محتوى الملف أولاً.", "err");
+      downloadText(buildOutput(raw, true), outputName.value);
+      setStatus("تم تحميل نسخة CRLF واحدة.", "ok");
     });
 
-    rawBtn.addEventListener("click", () => {
+    document.getElementById("stripTailBtn").addEventListener("click", () => {
       const raw = contentArea.value;
-      if (!raw.trim()) {
-        setStatus("لا يوجد محتوى لتحميله.", "err");
-        return;
-      }
-      const saved = downloadFile(raw, outputName.value);
-      renderInspection([`تم تحميل النص كما هو: ${saved}`], raw);
+      if (!raw.trim()) return setStatus("أدخل محتوى الملف أولاً.", "err");
+      downloadText(buildOutput(raw, false), `${(outputName.value || "WPS").replace(/\.txt$/i, "")}_NO_TAIL`);
+      setStatus("تم تحميل النص بدون ذيل Base64.", "ok");
     });
 
-    clearBtn.addEventListener("click", () => {
-      fileInput.value = "";
-      establishmentNo.value = "";
-      outputName.value = "WPS_Processed.txt";
-      contentArea.value = "";
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      fileInput.value = ""; contentArea.value = ""; baselineBodyHash = "";
       setStatus("تم مسح الحقول.", "ok");
     });
   </script>
