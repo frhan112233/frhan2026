@@ -1,228 +1,194 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أبو سلطان - معالج ملفات حماية الأجور</title>
-  <style>
-    :root {
-      --bg: #f3f5f8;
-      --card: #ffffff;
-      --text: #16202a;
-      --muted: #5c6b7a;
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --border: #d9e1e8;
-      --soft: #eef6f5;
-      --warn-bg: #fff8eb;
-      --warn-border: #f2c97d;
-      --err-bg: #fef2f2;
-      --err-border: #fca5a5;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 20px;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.6;
-    }
-    .container {
-      max-width: 860px; margin: 0 auto; background: var(--card);
-      border: 1px solid var(--border); border-radius: 14px; padding: 22px;
-    }
-    h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--primary); }
-    .subtitle { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
-    .box {
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; margin-bottom: 14px; background: #fafbfc;
-    }
-    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.95rem; }
-    input[type="file"], input[type="text"], textarea {
-      width: 100%; border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 12px; font-size: 0.95rem; background: #fff; color: var(--text);
-    }
-    textarea {
-      min-height: 200px; resize: vertical; direction: ltr; text-align: left;
-      font-family: Consolas, Monaco, "Courier New", monospace; font-size: 0.86rem;
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-    button {
-      border: none; border-radius: 8px; padding: 10px 15px;
-      font-size: 0.92rem; font-weight: 700; cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-secondary { background: #e6ecf2; color: var(--text); }
-    .btn-warn { background: #fef3c7; color: #78350f; border: 1px solid #f59e0b; }
-    .status {
-      margin-top: 14px; padding: 12px 14px; border-radius: 8px;
-      background: var(--soft); border: 1px solid #bfe3df; white-space: pre-line; font-size: 0.92rem;
-    }
-    .status.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #5c4311; }
-    .status.err { background: var(--err-bg); border-color: var(--err-border); color: #7f1d1d; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أبو سلطان - WPS</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;background:#f1f5f9;
+ font-family:Tahoma,Arial,sans-serif;color:#172033
+}
+.container{
+ max-width:650px;margin:auto;background:white;
+ padding:22px;border-radius:15px;
+ border:1px solid #ddd
+}
+h2{text-align:center;color:#0f766e}
+p{text-align:center;color:#64748b}
+.box{margin:15px 0}
+label{display:block;font-weight:bold;margin-bottom:7px}
+input{
+ width:100%;padding:12px;border:1px solid #ccc;
+ border-radius:8px;font-size:16px
+}
+button{
+ width:100%;padding:13px;margin:6px 0;
+ border:0;border-radius:8px;font-size:16px;
+ font-weight:bold;background:#0f766e;color:white
+}
+button:disabled{opacity:.4}
+.secondary{background:#475569}
+.status{
+ padding:12px;margin-top:15px;border-radius:8px;
+ background:#ecfdf5;white-space:pre-line
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>أبو سلطان - معالج ملفات حماية الأجور</h1>
-    <p class="subtitle">تصدير ملفات CRLF وفحص المطابقة وتوليد نسخ مرقّمة بنمط elmnfz (دون ادعاء إنشاء توقيع تشفيري جديد).</p>
+<div class="container">
 
-    <div class="box">
-      <label for="fileInput">اختر ملف الأجور (.txt)</label>
-      <input type="file" id="fileInput" accept=".txt,text/plain" />
-    </div>
+<h2>أبو سلطان - معالج حماية الأجور</h2>
+<p>إنشاء ثلاث نسخ من ملف WPS</p>
 
-    <div class="row">
-      <div class="box" style="margin-bottom:0;">
-        <label for="batchCode">رمز الملف الأساسي (مثال: 1-2173159)</label>
-        <input type="text" id="batchCode" value="1-2173159" />
-      </div>
-      <div class="box" style="margin-bottom:0;">
-        <label for="outputName">اسم الملف الناتج</label>
-        <input type="text" id="outputName" value="1-2173159.txt" />
-      </div>
-    </div>
+<div class="box">
+<label>اختر الملف الأساسي</label>
+<input type="file" id="file" accept=".txt">
+</div>
 
-    <div class="box">
-      <label for="contentArea">محتوى الملف</label>
-      <textarea id="contentArea"></textarea>
-    </div>
+<div class="box">
+<label>رمز الملف</label>
+<input id="code" value="1-2173159">
+</div>
 
-    <div class="actions">
-      <button type="button" class="btn-primary" id="exportBundleBtn">تصدير 3 نسخ (elmnfz1-3)</button>
-      <button type="button" class="btn-secondary" id="processBtn">تحميل نسخة CRLF واحدة</button>
-      <button type="button" class="btn-warn" id="stripTailBtn">إزالة ذيل Base64</button>
-      <button type="button" class="btn-secondary" id="clearBtn">مسح</button>
-    </div>
+<div class="box">
+<label>اسم الملفات</label>
+<input id="name" value="1-2173159">
+</div>
 
-    <div class="status" id="statusBox">بانتظار اختيار ملف أو لصق المحتوى.</div>
-  </div>
+<div class="status" id="status">
+بانتظار اختيار الملف الأساسي.
+</div>
 
-  <script>
-    const fileInput = document.getElementById("fileInput");
-    const batchCode = document.getElementById("batchCode");
-    const outputName = document.getElementById("outputName");
-    const contentArea = document.getElementById("contentArea");
-    const statusBox = document.getElementById("statusBox");
-    let baselineBodyHash = "";
+<div id="downloads" style="display:none">
+<h3>الملفات الجاهزة</h3>
+<button onclick="download(1)">تحميل elmnfz1</button>
+<button onclick="download(2)">تحميل elmnfz2</button>
+<button onclick="download(3)">تحميل elmnfz3</button>
+</div>
 
-    function setStatus(msg, type = "ok") {
-      statusBox.className = "status" + (type === "warn" ? " warn" : type === "err" ? " err" : "");
-      statusBox.textContent = msg;
-    }
+<button class="secondary" onclick="clearAll()">مسح البيانات</button>
 
-    function splitTail(raw) {
-      const norm = raw.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-      const idx = norm.lastIndexOf("\n-\n");
-      if (idx === -1) return { body: norm, tail: "" };
-      return { body: norm.slice(0, idx), tail: norm.slice(idx + 3).trim() };
-    }
+</div>
 
-    function normalizeBody(body) {
-      const lines = body.split("\n").map((l) => l.replace(/[ \t]+$/g, ""));
-      while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
-      return lines.join("\r\n") + "\r\n";
-    }
+<script>
+let original = "";
+let outputs = [];
 
-    function simpleHash(str) {
-      let h = 0;
-      for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
-      return String(h);
-    }
+const fileInput = document.getElementById("file");
+const statusBox = document.getElementById("status");
 
-    function parseAmount(s) {
-      const n = Number(String(s || "").trim().replace(/,/g, "."));
-      return Number.isFinite(n) ? n : null;
-    }
+fileInput.addEventListener("change", async function(){
+ const f=this.files[0];
+ if(!f)return;
 
-    function inspect(raw) {
-      const { body, tail } = splitTail(raw);
-      const lines = body.split("\n").filter((l) => l.trim() !== "");
-      const hCols = (lines[0] || "").split("\t").map((c) => c.trim());
-      const headerTotal = hCols.length >= 6 ? parseAmount(hCols[5]) : null;
-      let sum = 0, count = 0;
-      for (const l of lines.slice(1)) {
-        const amt = parseAmount(l.split("\t")[0]);
-        if (amt !== null) { sum += amt; count++; }
-      }
-      const diff = headerTotal !== null && count > 0 ? Math.abs(sum - headerTotal) : null;
-      const bodyChanged = baselineBodyHash && simpleHash(body.trim()) !== baselineBodyHash;
-      return { count, sum: +sum.toFixed(2), headerTotal, diff: diff !== null ? +diff.toFixed(2) : null, hasTail: Boolean(tail), bodyChanged };
-    }
+ original=await f.text();
 
-    function downloadText(text, name) {
-      const safe = (name || "output").replace(/\.txt$/i, "") + ".txt";
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = safe;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
+ document.getElementById("name").value=
+ f.name.replace(/\.txt$/i,"").replace(/\s*elmnfz\d*$/i,"");
 
-    function buildOutput(raw, keepTail) {
-      const { body, tail } = splitTail(raw);
-      let out = normalizeBody(body);
-      if (keepTail && tail) out += `-\r\n${tail}\r\n`;
-      return out;
-    }
+ outputs=[];
+ document.getElementById("downloads").style.display="none";
 
-    fileInput.addEventListener("change", (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        const raw = String(ev.target.result || "");
-        contentArea.value = raw;
-        const { body } = splitTail(raw);
-        baselineBodyHash = simpleHash(body.trim());
-        const base = f.name.replace(/\s*elmnfz.*$/i, "").replace(/\.txt$/i, "");
-        batchCode.value = base || "1-2173159";
-        outputName.value = f.name;
-        const info = inspect(raw);
-        setStatus(
-          `الصفوف: ${info.count} | الترويسة: ${info.headerTotal ?? "-"} | المجموع: ${info.sum} | الفرق: ${info.diff ?? "-"}\n` +
-          (info.hasTail ? "يوجد ذيل Base64 (سيُحفظ فقط إذا لم تعدّل محتوى الرواتب)." : "لا يوجد ذيل Base64."),
-          info.hasTail ? "warn" : "ok"
-        );
-      };
-      r.readAsText(f, "UTF-8");
-    });
+ statusBox.textContent="تم تحميل الملف الأساسي. اضغط على تجهيز النسخ.";
 
-    document.getElementById("exportBundleBtn").addEventListener("click", () => {
-      const raw = contentArea.value;
-      if (!raw.trim()) return setStatus("أدخل محتوى الملف أولاً.", "err");
-      const info = inspect(raw);
-      const code = (batchCode.value || "1-2173159").trim();
-      const content = buildOutput(raw, true);
-      [1, 2, 3].forEach((n, i) => {
-        setTimeout(() => downloadText(content, `${code} elmnfz${n}`), i * 250);
-      });
-      setStatus(
-        `تم تصدير 3 نسخ (${code} elmnfz1..3) بـ CRLF.` +
-        (info.bodyChanged ? "\nتحذير: تم تعديل نص الرواتب؛ الذيل المنسوخ لن يكون توقيعاً صحيحاً للتعديلات الجديدة." : ""),
-        info.bodyChanged ? "err" : "warn"
-      );
-    });
+});
 
-    document.getElementById("processBtn").addEventListener("click", () => {
-      const raw = contentArea.value;
-      if (!raw.trim()) return setStatus("أدخل محتوى الملف أولاً.", "err");
-      downloadText(buildOutput(raw, true), outputName.value);
-      setStatus("تم تحميل نسخة CRLF واحدة.", "ok");
-    });
+function prepare(){
 
-    document.getElementById("stripTailBtn").addEventListener("click", () => {
-      const raw = contentArea.value;
-      if (!raw.trim()) return setStatus("أدخل محتوى الملف أولاً.", "err");
-      downloadText(buildOutput(raw, false), `${(outputName.value || "WPS").replace(/\.txt$/i, "")}_NO_TAIL`);
-      setStatus("تم تحميل النص بدون ذيل Base64.", "ok");
-    });
+ if(!original){
+  statusBox.textContent="اختر الملف الأساسي أولاً.";
+  return;
+ }
 
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      fileInput.value = ""; contentArea.value = ""; baselineBodyHash = "";
-      setStatus("تم مسح الحقول.", "ok");
-    });
-  </script>
+ const code=document.getElementById("code").value.trim();
+ const name=document.getElementById("name").value.trim();
+
+ if(!code){
+  statusBox.textContent="أدخل رمز الملف.";
+  return;
+ }
+
+ // الاحتفاظ بنهايات الأسطر كما هي
+ const firstEnd=original.search(/\r\n|\n|\r/);
+ if(firstEnd===-1){
+  statusBox.textContent="تنسيق الملف غير متوقع.";
+  return;
+ }
+
+ const firstLine=original.slice(0,firstEnd);
+ const rest=original.slice(firstEnd);
+
+ // البحث عن رمز الملف في نهاية السطر الأول
+ const escaped=code.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ const pattern=new RegExp(
+  "(\\t)[ \\t]*("+escaped+")(?=[ \\t]*$)"
+ );
+
+ if(!pattern.test(firstLine)){
+  statusBox.textContent=
+   "لم أجد رمز الملف في الموضع المتوقع بالسطر الأول.";
+  return;
+ }
+
+ outputs=[];
+
+ for(let n=1;n<=3;n++){
+
+  const newFirst=firstLine.replace(
+   pattern,
+   "$1"+" ".repeat(n)+code
+  );
+
+  outputs.push(newFirst+rest);
+ }
+
+ document.getElementById("downloads").style.display="block";
+
+ statusBox.textContent=
+ "تم تجهيز 3 نسخ.\n"+
+ "تم تغيير المسافات في السطر الأول فقط.\n"+
+ "بقية البيانات وذيل Base64 محفوظان دون تعديل.\n"+
+ "تنبيه: التوقيع الأصلي لم يُجدّد.";
+}
+
+function download(n){
+
+ if(!outputs[n-1])return;
+
+ const name=document.getElementById("name").value.trim()||"WPS";
+
+ const blob=new Blob(
+  [outputs[n-1]],
+  {type:"text/plain;charset=utf-8"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download=name+" elmnfz"+n+".txt";
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+function clearAll(){
+ original="";
+ outputs=[];
+ fileInput.value="";
+ document.getElementById("code").value="1-2173159";
+ document.getElementById("name").value="1-2173159";
+ document.getElementById("downloads").style.display="none";
+ statusBox.textContent="تم مسح البيانات.";
+}
+</script>
+
+<button onclick="prepare()" style="display:none" id="hiddenPrepare"></button>
 </body>
 </html>
