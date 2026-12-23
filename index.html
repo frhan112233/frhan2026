@@ -8,14 +8,12 @@
 
 <style>
 *{box-sizing:border-box}
-
 body{
   font-family:Tahoma,Arial,sans-serif;
   background:#eef2f7;
   margin:0;
   padding:15px;
 }
-
 .container{
   max-width:550px;
   margin:25px auto;
@@ -24,25 +22,13 @@ body{
   border-radius:15px;
   box-shadow:0 4px 18px #0001;
 }
-
-h2{
-  text-align:center;
-  color:#173b65;
-  margin-top:5px;
-}
-
-p{
-  text-align:center;
-  color:#666;
-}
-
+h2{text-align:center;color:#173b65}
+p{text-align:center;color:#666}
 label{
   display:block;
   margin-top:18px;
   font-weight:bold;
-  color:#333;
 }
-
 input{
   width:100%;
   padding:14px;
@@ -50,9 +36,7 @@ input{
   border:1px solid #ccc;
   border-radius:9px;
   font-size:16px;
-  background:#fff;
 }
-
 button{
   width:100%;
   padding:14px;
@@ -65,20 +49,8 @@ button{
   font-weight:bold;
   cursor:pointer;
 }
-
-button:active{opacity:.7}
-
+button:disabled{opacity:.5}
 .clear{background:#777}
-.check{background:#21865a}
-
-#status{
-  margin-top:17px;
-  text-align:center;
-  color:#1769aa;
-  line-height:2;
-  overflow-wrap:anywhere;
-}
-
 .info{
   background:#f1f6fc;
   padding:13px;
@@ -87,7 +59,13 @@ button:active{opacity:.7}
   line-height:2;
   font-size:14px;
 }
-
+#status{
+  margin-top:17px;
+  text-align:center;
+  color:#1769aa;
+  line-height:2;
+  overflow-wrap:anywhere;
+}
 .warning{
   background:#fff5df;
   padding:13px;
@@ -101,7 +79,6 @@ button:active{opacity:.7}
 </head>
 
 <body>
-
 <div class="container">
 
 <h2>أبو سلطان</h2>
@@ -117,11 +94,11 @@ button:active{opacity:.7}
 لم يتم اختيار أي ملف بعد.
 </div>
 
-<button onclick="createFiles()">
+<button id="downloadBtn" onclick="createFiles()">
 إنشاء وتحميل 3 ملفات
 </button>
 
-<button class="check" onclick="checkFile()">
+<button onclick="checkFile()">
 فحص الملف الأساسي
 </button>
 
@@ -129,24 +106,21 @@ button:active{opacity:.7}
 مسح البيانات
 </button>
 
-<div id="status">
-اختر الملف الأساسي للبدء
-</div>
+<div id="status">اختر الملف الأساسي للبدء</div>
 
 <div class="warning">
-ملاحظة: هذه النسخة تنشئ ثلاث نسخ مطابقة تماماً للملف الأصلي، وتحافظ على السطر المشفّر كما هو. لا تنشئ توقيعات جديدة ولا تضمن قبول الملفات في نظام حماية الأجور.
+تنبيه: الملفات الثلاثة نسخ مطابقة للملف الأصلي، ولا يتم إنشاء توقيعات إلكترونية جديدة أو تغيير البيانات المشفرة.
 </div>
 
 </div>
 
 <script>
-
 let originalBytes = null;
-let originalName = "";
 
 const fileInput = document.getElementById("file");
 const statusBox = document.getElementById("status");
 const fileInfo = document.getElementById("fileInfo");
+const downloadBtn = document.getElementById("downloadBtn");
 
 fileInput.addEventListener("change", async function(){
 
@@ -158,12 +132,10 @@ fileInput.addEventListener("change", async function(){
   }
 
   originalBytes = await file.arrayBuffer();
-  originalName = file.name;
 
   const bytes = new Uint8Array(originalBytes);
-
-  let text = new TextDecoder().decode(bytes);
-  let lines = text.split(/\r\n|\n|\r/);
+  const text = new TextDecoder().decode(bytes);
+  const lines = text.split(/\r\n|\n|\r/);
 
   fileInfo.innerHTML =
     "اسم الملف: " + escapeHTML(file.name) +
@@ -183,21 +155,30 @@ function escapeHTML(value){
   }[c]));
 }
 
-function downloadBlob(blob, filename){
+function wait(ms){
+  return new Promise(resolve => setTimeout(resolve,ms));
+}
 
-  const url = URL.createObjectURL(blob);
+function downloadFile(blob, filename){
 
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
+  return new Promise(resolve=>{
 
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
 
-  setTimeout(()=>{
-    URL.revokeObjectURL(url);
-  },5000);
+    a.href = url;
+    a.download = filename;
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(()=>{
+      URL.revokeObjectURL(url);
+      resolve();
+    },3000);
+
+  });
 }
 
 async function createFiles(){
@@ -213,23 +194,43 @@ async function createFiles(){
     baseName = "elmnfz";
   }
 
-  const bytes = new Uint8Array(originalBytes);
+  baseName = baseName.replace(/[\\/:*?"<>|]/g,"_");
 
-  for(let i=1;i<=3;i++){
+  downloadBtn.disabled = true;
 
-    const copy = new Uint8Array(bytes);
+  try{
 
-    const blob = new Blob([copy],{
-      type:"application/octet-stream"
-    });
+    const bytes = new Uint8Array(originalBytes);
 
-    downloadBlob(blob,baseName+i+".txt");
+    for(let i=1;i<=3;i++){
 
-    await new Promise(resolve=>setTimeout(resolve,900));
+      const copy = new Uint8Array(bytes);
+
+      const blob = new Blob([copy],{
+        type:"text/plain;charset=utf-8"
+      });
+
+      statusBox.innerText =
+        "جاري تنزيل الملف " + i + " من 3";
+
+      await downloadFile(blob,baseName+i+".txt");
+
+      await wait(1500);
+    }
+
+    statusBox.innerText =
+      "انتهى طلب تنزيل الملفات الثلاثة. تحقق من التنزيلات الحديثة.";
+
+  }catch(error){
+
+    statusBox.innerText =
+      "حدث خطأ أثناء التنزيل: " + error.message;
+
+  }finally{
+
+    downloadBtn.disabled = false;
+
   }
-
-  statusBox.innerText =
-    "تم إنشاء وتحميل الملفات الثلاثة بنجاح.";
 }
 
 function checkFile(){
@@ -241,33 +242,24 @@ function checkFile(){
 
   const bytes = new Uint8Array(originalBytes);
   const text = new TextDecoder().decode(bytes);
-
   const lines = text.split(/\r\n|\n|\r/);
-
-  const tail = lines[lines.length-1];
 
   statusBox.innerHTML =
     "نتيجة الفحص" +
     "<br>حجم الملف: " + bytes.length + " بايت" +
     "<br>عدد الأسطر: " + lines.length +
-    "<br>السطر الأخير: " +
-    (tail.length > 0 ? "موجود" : "فارغ") +
-    "<br>لم يتم تعديل الملف الأصلي.";
+    "<br>الملف الأصلي لم يتم تعديله.";
 }
 
 function clearAll(){
 
   originalBytes = null;
-  originalName = "";
-
   fileInput.value = "";
   document.getElementById("name").value = "elmnfz";
 
   fileInfo.innerHTML = "لم يتم اختيار أي ملف بعد.";
-
   statusBox.innerText = "تم مسح البيانات";
 }
-
 </script>
 
 </body>
