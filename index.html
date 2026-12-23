@@ -4,191 +4,271 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أبو سلطان - WPS</title>
+<title>أبو سلطان - معالج ملفات حماية الأجور</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;padding:18px;background:#f1f5f9;
- font-family:Tahoma,Arial,sans-serif;color:#172033
+  font-family:Tahoma,Arial,sans-serif;
+  background:#eef2f7;
+  margin:0;
+  padding:15px;
 }
+
 .container{
- max-width:650px;margin:auto;background:white;
- padding:22px;border-radius:15px;
- border:1px solid #ddd
+  max-width:550px;
+  margin:25px auto;
+  background:white;
+  padding:22px;
+  border-radius:15px;
+  box-shadow:0 4px 18px #0001;
 }
-h2{text-align:center;color:#0f766e}
-p{text-align:center;color:#64748b}
-.box{margin:15px 0}
-label{display:block;font-weight:bold;margin-bottom:7px}
+
+h2{
+  text-align:center;
+  color:#173b65;
+  margin-top:5px;
+}
+
+p{
+  text-align:center;
+  color:#666;
+}
+
+label{
+  display:block;
+  margin-top:18px;
+  font-weight:bold;
+  color:#333;
+}
+
 input{
- width:100%;padding:12px;border:1px solid #ccc;
- border-radius:8px;font-size:16px
+  width:100%;
+  padding:14px;
+  margin-top:9px;
+  border:1px solid #ccc;
+  border-radius:9px;
+  font-size:16px;
+  background:#fff;
 }
+
 button{
- width:100%;padding:13px;margin:6px 0;
- border:0;border-radius:8px;font-size:16px;
- font-weight:bold;background:#0f766e;color:white
+  width:100%;
+  padding:14px;
+  margin-top:13px;
+  border:0;
+  border-radius:9px;
+  background:#1769aa;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
 }
-button:disabled{opacity:.4}
-.secondary{background:#475569}
-.status{
- padding:12px;margin-top:15px;border-radius:8px;
- background:#ecfdf5;white-space:pre-line
+
+button:active{opacity:.7}
+
+.clear{background:#777}
+.check{background:#21865a}
+
+#status{
+  margin-top:17px;
+  text-align:center;
+  color:#1769aa;
+  line-height:2;
+  overflow-wrap:anywhere;
+}
+
+.info{
+  background:#f1f6fc;
+  padding:13px;
+  border-radius:9px;
+  margin-top:15px;
+  line-height:2;
+  font-size:14px;
+}
+
+.warning{
+  background:#fff5df;
+  padding:13px;
+  border-radius:9px;
+  margin-top:15px;
+  font-size:13px;
+  line-height:1.9;
+  color:#765000;
 }
 </style>
 </head>
+
 <body>
+
 <div class="container">
 
-<h2>أبو سلطان - معالج حماية الأجور</h2>
-<p>إنشاء ثلاث نسخ من ملف WPS</p>
+<h2>أبو سلطان</h2>
+<p>معالج ملفات حماية الأجور</p>
 
-<div class="box">
-<label>اختر الملف الأساسي</label>
+<label>اختر الملف الأساسي TXT</label>
 <input type="file" id="file" accept=".txt">
+
+<label>اسم الملفات الناتجة</label>
+<input type="text" id="name" value="elmnfz">
+
+<div class="info" id="fileInfo">
+لم يتم اختيار أي ملف بعد.
 </div>
 
-<div class="box">
-<label>رمز الملف</label>
-<input id="code" value="1-2173159">
+<button onclick="createFiles()">
+إنشاء وتحميل 3 ملفات
+</button>
+
+<button class="check" onclick="checkFile()">
+فحص الملف الأساسي
+</button>
+
+<button class="clear" onclick="clearAll()">
+مسح البيانات
+</button>
+
+<div id="status">
+اختر الملف الأساسي للبدء
 </div>
 
-<div class="box">
-<label>اسم الملفات</label>
-<input id="name" value="1-2173159">
+<div class="warning">
+ملاحظة: هذه النسخة تنشئ ثلاث نسخ مطابقة تماماً للملف الأصلي، وتحافظ على السطر المشفّر كما هو. لا تنشئ توقيعات جديدة ولا تضمن قبول الملفات في نظام حماية الأجور.
 </div>
-
-<div class="status" id="status">
-بانتظار اختيار الملف الأساسي.
-</div>
-
-<div id="downloads" style="display:none">
-<h3>الملفات الجاهزة</h3>
-<button onclick="download(1)">تحميل elmnfz1</button>
-<button onclick="download(2)">تحميل elmnfz2</button>
-<button onclick="download(3)">تحميل elmnfz3</button>
-</div>
-
-<button class="secondary" onclick="clearAll()">مسح البيانات</button>
 
 </div>
 
 <script>
-let original = "";
-let outputs = [];
+
+let originalBytes = null;
+let originalName = "";
 
 const fileInput = document.getElementById("file");
 const statusBox = document.getElementById("status");
+const fileInfo = document.getElementById("fileInfo");
 
 fileInput.addEventListener("change", async function(){
- const f=this.files[0];
- if(!f)return;
 
- original=await f.text();
+  const file = this.files[0];
 
- document.getElementById("name").value=
- f.name.replace(/\.txt$/i,"").replace(/\s*elmnfz\d*$/i,"");
+  if(!file){
+    originalBytes = null;
+    return;
+  }
 
- outputs=[];
- document.getElementById("downloads").style.display="none";
+  originalBytes = await file.arrayBuffer();
+  originalName = file.name;
 
- statusBox.textContent="تم تحميل الملف الأساسي. اضغط على تجهيز النسخ.";
+  const bytes = new Uint8Array(originalBytes);
 
+  let text = new TextDecoder().decode(bytes);
+  let lines = text.split(/\r\n|\n|\r/);
+
+  fileInfo.innerHTML =
+    "اسم الملف: " + escapeHTML(file.name) +
+    "<br>حجم الملف: " + bytes.length + " بايت" +
+    "<br>عدد الأسطر: " + lines.length;
+
+  statusBox.innerText = "تم تحميل الملف بنجاح";
 });
 
-function prepare(){
-
- if(!original){
-  statusBox.textContent="اختر الملف الأساسي أولاً.";
-  return;
- }
-
- const code=document.getElementById("code").value.trim();
- const name=document.getElementById("name").value.trim();
-
- if(!code){
-  statusBox.textContent="أدخل رمز الملف.";
-  return;
- }
-
- // الاحتفاظ بنهايات الأسطر كما هي
- const firstEnd=original.search(/\r\n|\n|\r/);
- if(firstEnd===-1){
-  statusBox.textContent="تنسيق الملف غير متوقع.";
-  return;
- }
-
- const firstLine=original.slice(0,firstEnd);
- const rest=original.slice(firstEnd);
-
- // البحث عن رمز الملف في نهاية السطر الأول
- const escaped=code.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
- const pattern=new RegExp(
-  "(\\t)[ \\t]*("+escaped+")(?=[ \\t]*$)"
- );
-
- if(!pattern.test(firstLine)){
-  statusBox.textContent=
-   "لم أجد رمز الملف في الموضع المتوقع بالسطر الأول.";
-  return;
- }
-
- outputs=[];
-
- for(let n=1;n<=3;n++){
-
-  const newFirst=firstLine.replace(
-   pattern,
-   "$1"+" ".repeat(n)+code
-  );
-
-  outputs.push(newFirst+rest);
- }
-
- document.getElementById("downloads").style.display="block";
-
- statusBox.textContent=
- "تم تجهيز 3 نسخ.\n"+
- "تم تغيير المسافات في السطر الأول فقط.\n"+
- "بقية البيانات وذيل Base64 محفوظان دون تعديل.\n"+
- "تنبيه: التوقيع الأصلي لم يُجدّد.";
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 }
 
-function download(n){
+function downloadBlob(blob, filename){
 
- if(!outputs[n-1])return;
+  const url = URL.createObjectURL(blob);
 
- const name=document.getElementById("name").value.trim()||"WPS";
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
 
- const blob=new Blob(
-  [outputs[n-1]],
-  {type:"text/plain;charset=utf-8"}
- );
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
+  setTimeout(()=>{
+    URL.revokeObjectURL(url);
+  },5000);
+}
 
- a.href=url;
- a.download=name+" elmnfz"+n+".txt";
+async function createFiles(){
 
- document.body.appendChild(a);
- a.click();
- a.remove();
+  if(!originalBytes){
+    alert("اختر الملف الأساسي أولاً");
+    return;
+  }
 
- setTimeout(()=>URL.revokeObjectURL(url),3000);
+  let baseName = document.getElementById("name").value.trim();
+
+  if(!baseName){
+    baseName = "elmnfz";
+  }
+
+  const bytes = new Uint8Array(originalBytes);
+
+  for(let i=1;i<=3;i++){
+
+    const copy = new Uint8Array(bytes);
+
+    const blob = new Blob([copy],{
+      type:"application/octet-stream"
+    });
+
+    downloadBlob(blob,baseName+i+".txt");
+
+    await new Promise(resolve=>setTimeout(resolve,900));
+  }
+
+  statusBox.innerText =
+    "تم إنشاء وتحميل الملفات الثلاثة بنجاح.";
+}
+
+function checkFile(){
+
+  if(!originalBytes){
+    alert("اختر الملف أولاً");
+    return;
+  }
+
+  const bytes = new Uint8Array(originalBytes);
+  const text = new TextDecoder().decode(bytes);
+
+  const lines = text.split(/\r\n|\n|\r/);
+
+  const tail = lines[lines.length-1];
+
+  statusBox.innerHTML =
+    "نتيجة الفحص" +
+    "<br>حجم الملف: " + bytes.length + " بايت" +
+    "<br>عدد الأسطر: " + lines.length +
+    "<br>السطر الأخير: " +
+    (tail.length > 0 ? "موجود" : "فارغ") +
+    "<br>لم يتم تعديل الملف الأصلي.";
 }
 
 function clearAll(){
- original="";
- outputs=[];
- fileInput.value="";
- document.getElementById("code").value="1-2173159";
- document.getElementById("name").value="1-2173159";
- document.getElementById("downloads").style.display="none";
- statusBox.textContent="تم مسح البيانات.";
+
+  originalBytes = null;
+  originalName = "";
+
+  fileInput.value = "";
+  document.getElementById("name").value = "elmnfz";
+
+  fileInfo.innerHTML = "لم يتم اختيار أي ملف بعد.";
+
+  statusBox.innerText = "تم مسح البيانات";
 }
+
 </script>
 
-<button onclick="prepare()" style="display:none" id="hiddenPrepare"></button>
 </body>
 </html>
